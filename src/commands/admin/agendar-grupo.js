@@ -26,8 +26,8 @@ export default {
       if (!args.length) {
         return sendReply(
           `⏰ *Agendar Fechamento/Abertura*\n\n` +
-          `• ${PREFIX}agendar-grupo fechar | 01:30\n` +
-          `• ${PREFIX}agendar-grupo abrir | 06:00\n` +
+          `• ${PREFIX}agendar-grupo fechar | 22:00\n` +
+          `• ${PREFIX}agendar-grupo abrir | 08:00\n` +
           `• ${PREFIX}agendar-grupo ver\n` +
           `• ${PREFIX}agendar-grupo cancelar\n` +
           `• ${PREFIX}agendar-grupo mensagem | boaNoite | texto\n` +
