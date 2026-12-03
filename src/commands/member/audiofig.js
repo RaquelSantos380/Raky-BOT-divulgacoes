@@ -1,50 +1,37 @@
-import fs from "node:fs";
 import { InvalidParameterError } from "../../errors/index.js";
-import { getRandomName } from "../../utils/index.js";
+import { createAudioSticker } from "../../services/audioSticker.js";
 
 export default {
   name: "audiofig",
-  description: "Transforma um áudio em uma mensagem de voz fácil de compartilhar.",
+  description: "Cria uma figurinha animada com o áudio original de um vídeo.",
   commands: ["audiofig", "figaudio", "figuraudio"],
-  usage: `/figaudio (responda a um áudio)`,
+  usage: "/figaudio (responda a um vídeo)",
 
-  /**
-   * Converte o áudio recebido em uma nota de voz do WhatsApp.
-   * O WhatsApp não possui um formato nativo de figurinha com som;
-   * por isso, o resultado é enviado como mensagem de voz (PTT).
-   */
   handle: async ({
-    isAudio,
+    isVideo,
+    isReply,
     webMessage,
-    downloadAudio,
+    socket,
+    remoteJid,
+    downloadVideo,
     sendWaitReact,
     sendSuccessReact,
-    sendAudioFromFile,
   }) => {
-    if (!isAudio) {
+    if (!isVideo || !isReply) {
       throw new InvalidParameterError(
-        "Responda diretamente à mensagem de áudio com /figaudio."
+        "Responda diretamente a uma mensagem de vídeo com /figaudio."
       );
     }
 
     await sendWaitReact();
 
-    let audioPath;
+    await createAudioSticker({
+      socket,
+      remoteJid,
+      webMessage,
+      downloadVideo,
+    });
 
-    try {
-      audioPath = await downloadAudio(webMessage, getRandomName());
-
-      if (!audioPath || !fs.existsSync(audioPath)) {
-        throw new Error("Não foi possível baixar o áudio recebido.");
-      }
-
-      // Envia como PTT, exibido pelo WhatsApp no formato de nota de voz.
-      await sendAudioFromFile(audioPath, true);
-      await sendSuccessReact();
-    } finally {
-      if (audioPath && fs.existsSync(audioPath)) {
-        fs.unlinkSync(audioPath);
-      }
-    }
+    await sendSuccessReact();
   },
 };
