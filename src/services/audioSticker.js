@@ -211,7 +211,9 @@ async function convertVideo(videoPath, durationSeconds, stickerPath, audioPath) 
     );
   })();
 
-  await Promise.all([audioTask, stickerTask]);
+  const conversionResults = await Promise.allSettled([audioTask, stickerTask]);
+  const failedConversion = conversionResults.find((result) => result.status === "rejected");
+  if (failedConversion) throw failedConversion.reason;
 
   const audio = await fs.promises.readFile(audioPath);
   if (!audio.length) throw new Error("Não consegui extrair o áudio do vídeo.");
@@ -320,6 +322,10 @@ export async function createAudioSticker({
     );
 
     const stickerBuffer = await fs.promises.readFile(metadataPath);
+    if (stickerBuffer.length > MAX_STICKER_BYTES) {
+      throw new Error("A figurinha ficou maior que o limite de envio do WhatsApp. Tente um vídeo mais curto.");
+    }
+
     await sendSoundSticker(
       socket,
       remoteJid,
