@@ -1,5 +1,4 @@
 import fs from "node:fs";
-import { PREFIX } from "../../config.js";
 import { InvalidParameterError } from "../../errors/index.js";
 import { getRandomName } from "../../utils/index.js";
 
@@ -7,7 +6,7 @@ export default {
   name: "audiofig",
   description: "Transforma um áudio em uma mensagem de voz fácil de compartilhar.",
   commands: ["audiofig", "figaudio", "figuraudio"],
-  usage: `${PREFIX}audiofig (responda a um áudio ou envie o comando junto dele)`,
+  usage: `/figaudio (responda a um áudio)`,
 
   /**
    * Converte o áudio recebido em uma nota de voz do WhatsApp.
@@ -24,7 +23,7 @@ export default {
   }) => {
     if (!isAudio) {
       throw new InvalidParameterError(
-        "Envie um áudio ou responda a um áudio com o comando !audiofig."
+        "Responda diretamente à mensagem de áudio com /figaudio."
       );
     }
 
