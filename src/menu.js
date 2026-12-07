@@ -86,6 +86,9 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}meu-lid
 ▢ • ${prefix}sticker
 ▢ • ${prefix}figaudio — Figurinha com som 🔊
+▢ • ${prefix}imaginar | descrição — Criar imagem com IA 🎨
+▢ • ${prefix}voz robo/grave/fina/lenta/rapida — Efeitos de voz 🎙️
+▢ • ${prefix}rank — Ranking de atividade do grupo 🏆
 ▢ • ${prefix}to-image
 ▢ • ${prefix}to-gif
 ▢ • ${prefix}to-mp3
