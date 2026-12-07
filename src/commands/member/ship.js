@@ -65,7 +65,7 @@ const SHIPS_ESPECIAIS = [
   },
   {
     nomes: ["rakyship5522991016216", "rakyship559286333575"],
-    numeros: ["5522991016216", "559286333575"],
+    numeros: ["559180790114", "5522991016216"],
     porcentagem: 1000000,
     classificacao: "💎 SHIP SUPREMO ABSOLUTO",
     frase: "Nem todas as galáxias juntas conseguem medir esse amor! 🌌💖👑"
