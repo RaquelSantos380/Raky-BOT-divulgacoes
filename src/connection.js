@@ -178,7 +178,8 @@ O prefixo padrão definido no config.js é ${PREFIX}`);
     console.log("Informe o número do WhatsApp com país + DDD + número. Digite apenas números; o 55 será acrescentado se faltar.");
     console.log("Exemplo: 5511999999999");
 
-    const configuredPhone = process.env.WHATSAPP_PHONE_NUMBER;
+    const configuredPhone = String(process.env.WHATSAPP_PHONE_NUMBER || "").trim();
+    infoLog(`[CONFIG] WHATSAPP_PHONE_NUMBER carregado: ${configuredPhone ? "SIM" : "NÃO"}${configuredPhone ? ` (${onlyNumbers(configuredPhone).length} dígitos)` : ""}`);
     const phoneNumber = configuredPhone || (process.stdin.isTTY ? await question("Número: ") : "");
 
     if (!phoneNumber) {
