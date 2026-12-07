@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const PREFIX = "?";
+export const PREFIX = "/";
 export const BOT_EMOJI = "🤖";
 export const BOT_NAME = "Raky BOT";
 export const BOT_LID = "67504588206107@lid";
