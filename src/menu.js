@@ -85,6 +85,7 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}perfil
 ▢ • ${prefix}meu-lid
 ▢ • ${prefix}sticker
+▢ • ${prefix}figaudio — Figurinha com som 🔊
 ▢ • ${prefix}to-image
 ▢ • ${prefix}to-gif
 ▢ • ${prefix}to-mp3
