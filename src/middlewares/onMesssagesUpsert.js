@@ -18,6 +18,7 @@ import { customMiddleware } from "./customMiddleware.js";
 import { messageHandler } from "./messageHandler.js";
 import { onGroupParticipantsUpdate } from "./onGroupParticipantsUpdate.js";
 import { protegerRaquel } from "./protegerRaquel.js";
+import { recordGroupMessage } from "../services/groupRank.js";
 import fs from "fs";
 import path from "path";
 
@@ -74,6 +75,10 @@ export async function onMessagesUpsert({ socket, messages, startProcess }) {
 
       const userLid = webMessage?.key?.participant?.replace(/:[0-9][0-9]|:[0-9]/g, "");
       const remoteJid = webMessage?.key?.remoteJid;
+
+      if (remoteJid?.endsWith("@g.us") && userLid && !webMessage.key?.fromMe) {
+        recordGroupMessage(remoteJid, userLid, webMessage.pushName || "Membro");
+      }
 
       if (isDitadura(remoteJid) && userLid !== OWNER_LID) {
         try { await socket.sendMessage(remoteJid, { delete: webMessage.key }); } catch (e) {}
