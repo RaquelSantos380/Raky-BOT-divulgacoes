@@ -63,6 +63,13 @@ const SHIPS_ESPECIAIS = [
     classificacao: "💖 ALMAS GÊMEAS SUPREMAS", 
     frase: "O universo inteiro conspirou para esse amor existir! 💫🌸" 
   },
+  {
+    nomes: ["rakyship5522991016216", "rakyship559286333575"],
+    numeros: ["5522991016216", "559286333575"],
+    porcentagem: 1000000,
+    classificacao: "💎 SHIP SUPREMO ABSOLUTO",
+    frase: "Nem todas as galáxias juntas conseguem medir esse amor! 🌌💖👑"
+  },
 ];
 
 function verificarShipEspecial(num1, num2, nome1, nome2) {
