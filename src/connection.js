@@ -27,6 +27,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pino from "pino";
 import { PREFIX, TEMP_DIR } from "./config.js";
+import { initializeAuthPersistence, persistAuthNow } from "./services/authPersistence.js";
 import { load } from "./loader.js";
 import { badMacHandler } from "./utils/badMacHandler.js";
 import { onlyNumbers, question } from "./utils/index.js";
@@ -67,6 +68,7 @@ function clearScreenWithBanner() {
 export async function connect() {
   const baileysFolder = path.resolve(__dirname, "..", "assets", "auth", "baileys");
 
+  await initializeAuthPersistence(baileysFolder);
   const { state, saveCreds } = await useMultiFileAuthState(baileysFolder);
 
   const { version } = await fetchLatestBaileysVersion();
@@ -166,18 +168,22 @@ O prefixo padrão definido no config.js é ${PREFIX}`);
     }
   });
 
-  socket.ev.on("creds.update", saveCreds);
+  socket.ev.on("creds.update", async () => {
+    await saveCreds();
+    await persistAuthNow(baileysFolder);
+  });
 
   if (!socket.authState.creds.registered) {
     clearScreenWithBanner();
     console.log("Informe o número do WhatsApp com país + DDD + número. Digite apenas números; o 55 será acrescentado se faltar.");
     console.log("Exemplo: 5511999999999");
 
-    const phoneNumber = await question("Número: ");
+    const configuredPhone = process.env.WHATSAPP_PHONE_NUMBER;
+    const phoneNumber = configuredPhone || (process.stdin.isTTY ? await question("Número: ") : "");
 
     if (!phoneNumber) {
-      errorLog('Número de telefone inválido! Tente novamente com o comando "npm start".');
-      process.exit(1);
+      errorLog("Sessão ainda não pareada. Configure WHATSAPP_PHONE_NUMBER no Render para receber o código de pareamento nos logs.");
+      throw new Error("WHATSAPP_PHONE_NUMBER não configurado para o primeiro pareamento.");
     }
 
     const digits = onlyNumbers(phoneNumber);
