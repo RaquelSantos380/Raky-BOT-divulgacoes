@@ -183,7 +183,7 @@ O prefixo padrão definido no config.js é ${PREFIX}`);
     const digits = onlyNumbers(phoneNumber);
     const normalizedPhoneNumber = digits.startsWith("55") ? digits : `55${digits}`;
 
-    if (!/^55\\d{10,11}$/.test(normalizedPhoneNumber)) {
+    if (!/^55\d{10,11}$/.test(normalizedPhoneNumber)) {
       errorLog("Número inválido! Confira o código do país, DDD e número (10 ou 11 dígitos após 55).");
       process.exit(1);
     }
