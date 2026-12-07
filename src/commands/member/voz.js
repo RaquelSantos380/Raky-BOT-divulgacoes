@@ -8,6 +8,7 @@ import { getRandomName } from "../../utils/index.js";
 const execFileAsync = promisify(execFile);
 const EFFECTS = {
   robo: "aecho=0.8:0.9:35:0.6,tremolo=f=28:d=0.75,acrusher=bits=10:mix=0.35",
+  robot: "aecho=0.8:0.9:35:0.6,tremolo=f=28:d=0.75,acrusher=bits=10:mix=0.35",
   grave: "asetrate=36000,aresample=48000,atempo=1.22",
   fina: "asetrate=56000,aresample=48000,atempo=0.857",
   lenta: "atempo=0.75",
