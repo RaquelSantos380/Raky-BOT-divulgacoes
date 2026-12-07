@@ -166,9 +166,12 @@ O prefixo padrão definido no config.js é ${PREFIX}`);
     }
   });
 
+  socket.ev.on("creds.update", saveCreds);
+
   if (!socket.authState.creds.registered) {
     clearScreenWithBanner();
-    console.log('Informe o número do bot (SP/RJ exigem 9º dígito). \nExemplo: "+5511912345678", demais estados: "+554112345678":');
+    console.log("Informe o número do WhatsApp com país + DDD + número. Digite apenas números; o 55 será acrescentado se faltar.");
+    console.log("Exemplo: 5511999999999");
 
     const phoneNumber = await question("Número: ");
 
@@ -177,11 +180,24 @@ O prefixo padrão definido no config.js é ${PREFIX}`);
       process.exit(1);
     }
 
-    const code = await socket.requestPairingCode(onlyNumbers(phoneNumber));
-    console.log(`Código de pareamento: ${formatPairingCode(code)}`);
-  }
+    const digits = onlyNumbers(phoneNumber);
+    const normalizedPhoneNumber = digits.startsWith("55") ? digits : `55${digits}`;
 
-  socket.ev.on("creds.update", saveCreds);
+    if (!/^55\\d{10,11}$/.test(normalizedPhoneNumber)) {
+      errorLog("Número inválido! Confira o código do país, DDD e número (10 ou 11 dígitos após 55).");
+      process.exit(1);
+    }
+
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      const code = await socket.requestPairingCode(normalizedPhoneNumber);
+      console.log(`Código de pareamento: ${formatPairingCode(code)}`);
+    } catch (error) {
+      errorLog("Não foi possível solicitar o código de pareamento. O WhatsApp encerrou a conexão antes da solicitação.");
+      console.error(error?.message || error);
+      throw error;
+    }
+  }
 
   return socket;
 }
