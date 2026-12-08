@@ -157,6 +157,33 @@ export async function initializeAuthPersistence(folder) {
   return initializationPromise;
 }
 
+export async function resetAuthPersistence(folder) {
+  clearTimeout(persistTimer);
+  await persistQueue.catch(() => {});
+
+  if (watcher) {
+    watcher.close();
+    watcher = undefined;
+  }
+
+  if (isConfigured()) {
+    await redisRequest(`del/${encodeURIComponent(REDIS_KEY)}`);
+  }
+
+  await fs.promises.mkdir(folder, { recursive: true });
+  const entries = await fs.promises.readdir(folder, { withFileTypes: true });
+  for (const entry of entries) {
+    if (entry.isFile()) {
+      await fs.promises.rm(path.join(folder, entry.name), { force: true });
+    }
+  }
+
+  initializationPromise = undefined;
+  lastSnapshot = undefined;
+  persistQueue = Promise.resolve();
+  console.log("[AUTH STORAGE] Sessão antiga removida; pronto para novo pareamento.");
+}
+
 export async function persistAuthNow(folder) {
   // A gravação é agendada junto com o monitor de arquivos, em vez de
   // enviar uma cópia completa imediatamente a cada evento creds.update.
