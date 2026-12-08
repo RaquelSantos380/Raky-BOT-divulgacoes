@@ -38,7 +38,7 @@ async function redisRequest(command, body) {
       }
     }
     // Exibe a explicação devolvida pelo Upstash, sem registrar URL ou token.
-    const safeDetail = String(detail).replace(/Bearer\\s+\\S+/gi, "[token ocultado]").slice(0, 300);
+    const safeDetail = String(detail).replace(/Bearer\s+\S+/gi, "[token ocultado]").slice(0, 300);
     throw new Error(`Upstash respondeu HTTP ${response.status}${safeDetail ? `: ${safeDetail}` : ""}`);
   }
 
