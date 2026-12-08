@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const REST_URL = process.env.UPSTASH_REDIS_REST_URL?.replace(/\\/+$/, "");
+const REST_URL = process.env.UPSTASH_REDIS_REST_URL?.replace(/\/+$/, "");
 const REST_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 const REDIS_KEY = "raky-bot-divulgacoes:baileys-auth";
 const PERSIST_DEBOUNCE_MS = 5000;
