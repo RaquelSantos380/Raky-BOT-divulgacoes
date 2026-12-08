@@ -27,7 +27,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pino from "pino";
 import { PREFIX, TEMP_DIR } from "./config.js";
-import { initializeAuthPersistence, persistAuthNow } from "./services/authPersistence.js";
+import { initializeAuthPersistence, persistAuthNow, resetAuthPersistence } from "./services/authPersistence.js";
 import { load } from "./loader.js";
 import { badMacHandler } from "./utils/badMacHandler.js";
 import { onlyNumbers, question } from "./utils/index.js";
@@ -54,6 +54,7 @@ const logger = pino(
 logger.level = "error";
 
 const msgRetryCounterCache = new NodeCache();
+let logoutRecoveryInProgress = false;
 
 function formatPairingCode(code) {
   if (!code) return code;
@@ -113,7 +114,18 @@ export async function connect() {
       }
 
       if (statusCode === DisconnectReason.loggedOut) {
-        errorLog("Bot desconectado!");
+        if (logoutRecoveryInProgress) return;
+        logoutRecoveryInProgress = true;
+        warningLog("Sessão do WhatsApp não está pareada ou foi encerrada. Preparando um novo código de pareamento...");
+        try {
+          await resetAuthPersistence(baileysFolder);
+          const newSocket = await connect();
+          load(newSocket);
+        } catch (resetError) {
+          errorLog("Não foi possível preparar o novo pareamento: " + (resetError?.message || resetError));
+        } finally {
+          logoutRecoveryInProgress = false;
+        }
       } else {
         switch (statusCode) {
           case DisconnectReason.badSession:
