@@ -64,6 +64,13 @@ const SHIPS_ESPECIAIS = [
     frase: "O universo inteiro conspirou para esse amor existir! 💫🌸" 
   },
   {
+    nomes: ["ship supremo 218437909508320", "ship supremo 11768982167667"],
+    numeros: ["218437909508320", "11768982167667"],
+    porcentagem: 1000000,
+    classificacao: "💎 SHIP SUPREMO ABSOLUTO",
+    frase: "Nem todas as galáxias juntas conseguem medir esse amor! 🌌💖👑"
+  },
+  {
     nomes: ["rakyship5522991016216", "rakyship559180790114"],
     numeros: ["5522991016216", "559180790114"],
     porcentagem: 1000000,
