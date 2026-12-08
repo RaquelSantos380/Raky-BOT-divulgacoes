@@ -1,14 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const REST_URL = process.env.UPSTASH_REDIS_REST_URL?.replace(/\/+$/, "");
+const REST_URL = process.env.UPSTASH_REDIS_REST_URL?.replace(/\\/+$/, "");
 const REST_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 const REDIS_KEY = "raky-bot-divulgacoes:baileys-auth";
+const PERSIST_DEBOUNCE_MS = 5000;
 
 let initializationPromise;
 let watcher;
 let persistTimer;
 let persistQueue = Promise.resolve();
+let lastSnapshot;
 
 function isConfigured() {
   return Boolean(REST_URL && REST_TOKEN);
@@ -36,6 +38,7 @@ async function redisRequest(command, body) {
 async function readLocalFiles(folder) {
   const files = {};
   const entries = await fs.promises.readdir(folder, { withFileTypes: true });
+  entries.sort((a, b) => a.name.localeCompare(b.name));
 
   for (const entry of entries) {
     if (!entry.isFile()) continue;
@@ -46,17 +49,32 @@ async function readLocalFiles(folder) {
   return files;
 }
 
+function serializeSnapshot(files) {
+  const orderedFiles = Object.fromEntries(
+    Object.keys(files).sort().map((name) => [name, files[name]])
+  );
+  return JSON.stringify({ version: 1, files: orderedFiles });
+}
+
 async function saveSnapshot(folder) {
   if (!isConfigured()) return;
 
   const files = await readLocalFiles(folder);
   if (Object.keys(files).length === 0) return;
 
-  const snapshot = JSON.stringify({ version: 1, files });
+  const snapshot = serializeSnapshot(files);
+
+  // Não transfere novamente a sessão se nenhum arquivo mudou.
+  if (snapshot === lastSnapshot) return;
+
   await redisRequest(`set/${encodeURIComponent(REDIS_KEY)}`, snapshot);
+  lastSnapshot = snapshot;
 }
 
 function queueSnapshot(folder) {
+  if (!isConfigured()) return;
+
+  // Agrupa alterações próximas em uma única gravação.
   clearTimeout(persistTimer);
   persistTimer = setTimeout(() => {
     persistQueue = persistQueue
@@ -64,7 +82,7 @@ function queueSnapshot(folder) {
       .catch((error) => {
         console.error("[AUTH STORAGE] Não foi possível salvar a sessão externa:", error.message);
       });
-  }, 900);
+  }, PERSIST_DEBOUNCE_MS);
 }
 
 function startWatcher(folder) {
@@ -108,6 +126,7 @@ export async function initializeAuthPersistence(folder) {
           await fs.promises.writeFile(path.join(folder, name), Buffer.from(encoded, "base64"));
         }
 
+        lastSnapshot = serializeSnapshot(snapshot.files);
         console.log("[AUTH STORAGE] Sessão recuperada do armazenamento externo.");
       } else {
         await saveSnapshot(folder);
@@ -127,7 +146,7 @@ export async function initializeAuthPersistence(folder) {
 }
 
 export async function persistAuthNow(folder) {
-  if (!isConfigured()) return;
-  await persistQueue;
-  await saveSnapshot(folder);
+  // A gravação é agendada junto com o monitor de arquivos, em vez de
+  // enviar uma cópia completa imediatamente a cada evento creds.update.
+  queueSnapshot(folder);
 }
