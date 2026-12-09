@@ -34,18 +34,17 @@ const REGRAS_PADRAO = `🌸 *LEIAM AS REGRAS DO GRUPO!* 🌸
  - *Respeite os ADMs e Membros*
  - *Nada de fotos pessoais sem permissão 🌷*
  - *Links só com permissão ADM 🎀*
- - *Proibido comércio de contas/robux ou grupos 💌*
+ - *Proibido comércio de contas robux ou grupos 💌*
  - *Faça MIDDLE em transações de risco 💱*
- - *Apenas os ADMS do grupo realizam os Middles*
+ - *Apenas os ADMS do grupo realizam os Middles (NÃO nos responsabilizamos por trocas vendas feitas fora do Middle) 📣🧑‍🧒‍🧒*
  - *Seja gentil!*
- - *Sem intrigas/fofocas maldosas 🙏🏻*
+ - *Sem intrigas fofocas maldosas 🙏🏻*
  - *Não ligue sem permissão* 📞
  - *Sem Rifas* 🐹
- - *Leilões são permitidos (avise com antecedência)🗣️*
 
 - *ADMS DISPONÍVEIS* ✅👑
-*Raquel  Karenzinha  Larah*  
-*Joao Matos*  *Erika*   *Diana* 
+
+*Raquel  Larah* *Lalay* *Yuri* *Geo* *Peterson* *Diana*
 
 🎀 *Agradecemos pela colaboração!*
 📩 *Caso de dúvida, chame algum ADM no pv! 🙏🏻☺️*`;
