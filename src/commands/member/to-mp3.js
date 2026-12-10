@@ -3,26 +3,19 @@ import fs from "node:fs";
 import path from "node:path";
 import { PREFIX, TEMP_DIR } from "../../config.js";
 import { InvalidParameterError } from "../../errors/index.js";
-import { getRandomName, getRandomNumber } from "../../utils/index.js";
+import { getRandomName } from "../../utils/index.js";
 import { errorLog } from "../../utils/logger.js";
 
-async function extractAudio(videoPath) {
-  const audioPath = path.resolve(
-    TEMP_DIR,
-    `${getRandomNumber(10_000, 99_999)}.aac`
-  );
-
+async function extractAudio(videoPath, audioPath) {
   return new Promise((resolve, reject) => {
     execChild(
-      `ffmpeg -i ${videoPath} -vn -acodec copy ${audioPath}`,
-      async (error) => {
-        fs.unlinkSync(videoPath);
-
+      `ffmpeg -y -i "${videoPath}" -vn -acodec copy "${audioPath}"`,
+      (error) => {
         if (error) {
-          errorLog(JSON.stringify(error, null, 2));
+          errorLog(error.message);
           reject(error);
+          return;
         }
-
         resolve(audioPath);
       }
     );
@@ -35,9 +28,6 @@ export default {
   commands: ["to-mp3", "video2mp3", "mp3"],
   usage: `${PREFIX}to-mp3 (envie em cima de um vídeo ou responda um vídeo)`,
 
-  /**
-   * @param {CommandHandleProps} props
-   */
   handle: async ({
     isVideo,
     webMessage,
@@ -54,13 +44,18 @@ export default {
 
     await sendWaitReact();
 
-    const videoPath = await downloadVideo(webMessage, getRandomName());
+    let videoPath;
+    const audioPath = path.resolve(TEMP_DIR, getRandomName("aac"));
 
-    const output = await extractAudio(videoPath);
-
-    await sendSuccessReact();
-    await sendAudioFromFile(output);
-
-    fs.unlinkSync(output);
+    try {
+      videoPath = await downloadVideo(webMessage, getRandomName());
+      await extractAudio(videoPath, audioPath);
+      await sendAudioFromFile(audioPath);
+      await sendSuccessReact();
+    } finally {
+      for (const file of [videoPath, audioPath]) {
+        if (file) await fs.promises.rm(file, { force: true }).catch(() => {});
+      }
+    }
   },
 };
