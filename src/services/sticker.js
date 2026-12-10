@@ -11,10 +11,9 @@ import { BOT_EMOJI, BOT_NAME, TEMP_DIR } from "../config.js";
 import { getRandomName, getRandomNumber } from "../utils/index.js";
 
 export async function addStickerMetadata(media, metadata) {
-  const tmpFileIn = getRandomName("webp");
-  const tmpFileOut = getRandomName("webp");
-
-  await fs.promises.writeFile(tmpFileIn, media);
+  await fs.promises.mkdir(TEMP_DIR, { recursive: true });
+  const tmpFileIn = path.resolve(TEMP_DIR, getRandomName("webp"));
+  const tmpFileOut = path.resolve(TEMP_DIR, getRandomName("webp"));
 
   const img = new webp.Image();
 
@@ -34,11 +33,18 @@ export async function addStickerMetadata(media, metadata) {
   const exif = Buffer.concat([exifAttr, jsonBuff]);
   exif.writeUIntLE(jsonBuff.length, 14, 4);
 
-  await img.load(tmpFileIn);
-  await fs.promises.unlink(tmpFileIn);
-  img.exif = exif;
-  await img.save(tmpFileOut);
-  return tmpFileOut;
+  try {
+    await fs.promises.writeFile(tmpFileIn, media);
+    await img.load(tmpFileIn);
+    img.exif = exif;
+    await img.save(tmpFileOut);
+    return tmpFileOut;
+  } catch (error) {
+    await fs.promises.rm(tmpFileOut, { force: true }).catch(() => {});
+    throw error;
+  } finally {
+    await fs.promises.rm(tmpFileIn, { force: true }).catch(() => {});
+  }
 }
 
 export async function isAnimatedSticker(filePath) {
