@@ -3,6 +3,9 @@ import { load } from "./loader.js";
 import { badMacHandler } from "./utils/badMacHandler.js";
 import { bannerLog, errorLog, infoLog, warningLog } from "./utils/logger.js";
 import { startGroupScheduler } from "./services/groupScheduler.js";
+import fs from "node:fs";
+import path from "node:path";
+import { TEMP_DIR } from "./config.js";
 import http from "node:http";
 
 global.autoReplies = global.autoReplies || {};
@@ -24,9 +27,33 @@ process.on("unhandledRejection", (reason) => {
     errorLog(`Promessa rejeitada:`, reason);
 });
 
+async function cleanTemporaryFiles() {
+    await fs.promises.mkdir(TEMP_DIR, { recursive: true });
+    const entries = await fs.promises.readdir(TEMP_DIR, { withFileTypes: true });
+    let removed = 0;
+
+    for (const entry of entries) {
+        const filePath = path.join(TEMP_DIR, entry.name);
+        try {
+            if (entry.isFile() || entry.isSymbolicLink()) {
+                await fs.promises.rm(filePath, { force: true });
+                removed++;
+            } else if (entry.isDirectory()) {
+                await fs.promises.rm(filePath, { recursive: true, force: true });
+                removed++;
+            }
+        } catch (error) {
+            warningLog(`Não foi possível limpar arquivo temporário ${entry.name}: ${error.message}`);
+        }
+    }
+
+    infoLog(`🧹 Limpeza inicial concluída: ${removed} item(ns) temporário(s) removido(s).`);
+}
+
 async function startBot() {
     try {
         process.setMaxListeners(1500);
+        await cleanTemporaryFiles();
         bannerLog();
         infoLog("Iniciando...");
         
