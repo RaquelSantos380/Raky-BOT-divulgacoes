@@ -22,7 +22,7 @@ const PALAVRAS_PADRAO = [
   "puta", "putas", "putinha",
   "viada", "viados", "viadas", "viadinho", "viadão",
   "bicha", "bichas", "baitola", "baitolas",
-  "otario", "otária", "otarios", "otarias", "otário", "pica", "pika", "piroca", "piroka", "pinto", "pau", "pauzudo", "pauzuda",
+  "otario", "otária", "otarios", "otarias", "otário", "pika", "piroca", "piroka", "pinto", "pauzudo", "pauzuda",
   "rola", "roludo", "roluda", "buceta", "bct", "xereca", "xota", "xoxota",
   "teta", "tetas", "seios",
   "cuzinho", "cuzão", "dar o cu", "comer o cu", "comi o cu",
@@ -58,6 +58,19 @@ const PALAVRAS_PADRAO = [
   "demente",
   "safada",
   "cara de pau",
+  "puta que pariu", "puta merda", "putaria",
+  "filho do caralho", "filha do caralho", "filho da mãe", "filha da mãe",
+  "pqp", "krl", "krlh", "crl", "crlh", "prr", "p0rra",
+  "vsfd", "vai pra merda", "vai pra puta que pariu",
+  "vai tomar no rabo", "vai se lascar", "vai se ferrar", "vai pro inferno",
+  "pau no cu", "enfia no cu", "enfiar no cu",
+  "chifrudo", "chifruda", "cornudo", "corno manso",
+  "fracassado", "fracassada", "nojento", "nojenta", "imundo", "imunda",
+  "escroto", "escrotice", "bostão", "bostinha", "merdinha", "merdeiro",
+  "babacão", "fuleiro", "fuleira", "cretinice", "canalha", "patife",
+  "pilantra", "miserável", "malparido", "malparida",
+  "sem vergonha", "fudendo", "fudeu", "fude", "f0da", "f0dase",
+  "fodendo", "mongoloide", "desgraçar",
 ];
 
 export default {
