@@ -10,7 +10,7 @@
     "test:all": "node --test"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "keywords": [],
   "author": "",
@@ -18,7 +18,7 @@
   "dependencies": {
     "@cacheable/node-cache": "^3.0.0",
     "axios": "^1.14.0",
-    "baileys": "7.0.0-rc10",
+    "baileys": "7.2.2",
     "correios-brasil": "^3.0.6",
     "dotenv": "^17.4.2",
     "node-cache": "^5.1.2",
