@@ -55,6 +55,8 @@ logger.level = "error";
 
 const msgRetryCounterCache = new NodeCache();
 let logoutRecoveryInProgress = false;
+let pairingRequestStarted = false;
+let pairingRateLimited = false;
 
 function formatPairingCode(code) {
   if (!code) return code;
@@ -100,6 +102,13 @@ export async function connect() {
       const statusCode = error?.output?.statusCode;
       const disconnectMessage = error?.message || error?.toString?.() || "sem detalhes";
       errorLog(`[WHATSAPP] Conexão encerrada. Código: ${statusCode ?? "desconhecido"} | Motivo: ${disconnectMessage}`);
+
+      // Durante o primeiro pareamento, não iniciar sockets em cascata.
+      // Isso evita novas solicitações de código quando o WhatsApp fecha a conexão.
+      if (!socket.authState.creds.registered && pairingRequestStarted) {
+        warningLog("Pareamento inicial interrompido. Aguardando ação manual; nenhuma nova solicitação de código será feita automaticamente.");
+        return;
+      }
 
       if (error?.message?.includes("Bad MAC") || error?.toString()?.includes("Bad MAC")) {
         errorLog("Bad MAC error na desconexão detectado");
@@ -210,12 +219,22 @@ O prefixo padrão definido no config.js é ${PREFIX}`);
     }
 
     try {
+      // Uma única solicitação por ciclo de inicialização. Nunca repetir automaticamente.
+      pairingRequestStarted = true;
       await new Promise((resolve) => setTimeout(resolve, 3000));
       const code = await socket.requestPairingCode(normalizedPhoneNumber);
       console.log(`Código de pareamento: ${formatPairingCode(code)}`);
     } catch (error) {
-      errorLog("Não foi possível solicitar o código de pareamento. O WhatsApp encerrou a conexão antes da solicitação.");
-      console.error(error?.message || error);
+      const message = String(error?.message || error || "");
+      if (/rate[- ]?overlimit|too many|rate limit/i.test(message)) {
+        pairingRateLimited = true;
+        errorLog("O WhatsApp aplicou um limite temporário às solicitações de pareamento (rate-overlimit). Parei as tentativas automáticas para não prolongar o bloqueio.");
+        warningLog("Não reinicie o serviço repetidamente. Aguarde o limite do WhatsApp ser liberado e faça uma única tentativa manual depois.");
+        // Mantém o processo vivo sem abrir outro socket nem pedir outro código.
+        await new Promise(() => {});
+      }
+      errorLog("Não foi possível solicitar o código de pareamento. Nenhuma nova tentativa automática será feita.");
+      console.error(message);
       throw error;
     }
   }
