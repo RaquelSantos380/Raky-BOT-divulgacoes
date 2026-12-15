@@ -1,7 +1,9 @@
+import fs from "node:fs";
 import { PREFIX } from "../../config.js";
 import {
   setWelcomeMessage,
   setWelcomeRules,
+  setWelcomeImage,
   activateWelcomeGroup,
 } from "../../utils/database.js";
 
@@ -18,7 +20,7 @@ const MENSAGEM_BOAS_VINDAS = `━━━━━━━ •🌸• ━━━━━�
 
 export default {
   name: "setup-rakywelcome",
-  description: "Configura a mensagem de boas-vindas do Raky Center Resenhudo, sem mensagem de regras.",
+  description: "Configura a mensagem e a imagem padrão de boas-vindas do Raky Center Resenhudo.",
   commands: ["setup-rakywelcome", "setuprakywelcome", "rakywelcome"],
   usage: `${PREFIX}setup-rakywelcome`,
 
@@ -27,18 +29,25 @@ export default {
       return sendReply("❌ Este comando só pode ser usado dentro do grupo.");
     }
 
+    const imagePath = "assets/raky-center-welcome.png";
+    if (!fs.existsSync(imagePath)) {
+      return sendReply("❌ Não encontrei a imagem padrão de boas-vindas no servidor.");
+    }
+
+    const imageBase64 = fs.readFileSync(imagePath).toString("base64");
     setWelcomeMessage(remoteJid, MENSAGEM_BOAS_VINDAS);
-    // Limpa as regras personalizadas para que apenas a mensagem principal seja enviada.
     setWelcomeRules(remoteJid, "");
+    setWelcomeImage(remoteJid, imageBase64);
     activateWelcomeGroup(remoteJid);
 
     await sendSuccessReact();
     return sendReply(
       "✅ *Boas-vindas configuradas neste grupo!*\n\n" +
+      "🖼️ Imagem padrão: ATIVADA\n" +
       "💬 Mensagem principal: OK\n" +
       "📖 Mensagem separada de regras: DESATIVADA\n" +
       "🟢 Welcome: ATIVADO\n\n" +
-      "A mensagem será enviada quando alguém entrar neste grupo."
+      "A imagem e a mensagem serão enviadas automaticamente quando alguém entrar."
     );
   },
 };
