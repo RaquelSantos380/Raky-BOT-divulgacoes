@@ -48,7 +48,7 @@ export function menuMessage(groupJid) {
 
 ╭━━⪩ ADMIN ⪨━━
 ▢
-▢ • ${prefix}setup-rakycenter\n▢ • ${prefix}welcome (1/0)
+▢ • ${prefix}setup-rakycenter\n▢ • ${prefix}setup-rakywelcome\n▢ • ${prefix}welcome (1/0)
 ▢ • ${prefix}set-welcome
 ▢ • ${prefix}agendar-grupo
 ▢ • ${prefix}modobrincadeira (1/0)
