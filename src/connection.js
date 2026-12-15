@@ -98,6 +98,8 @@ export async function connect() {
     if (connection === "close") {
       const error = lastDisconnect?.error;
       const statusCode = error?.output?.statusCode;
+      const disconnectMessage = error?.message || error?.toString?.() || "sem detalhes";
+      errorLog(`[WHATSAPP] Conexão encerrada. Código: ${statusCode ?? "desconhecido"} | Motivo: ${disconnectMessage}`);
 
       if (error?.message?.includes("Bad MAC") || error?.toString()?.includes("Bad MAC")) {
         errorLog("Bad MAC error na desconexão detectado");
