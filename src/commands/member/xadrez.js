@@ -51,7 +51,8 @@ export default {
   commands:["xadrez","chess"], usage:`${PREFIX}xadrez | entrar | mover e2 e4 | sair`,
   handle: async ({args,remoteJid,userLid,sendReply,sendErrorReply}) => {
     try {
-      const normalizedArgs = (args || []).flatMap(value => String(value).trim().split(/\\s+/)).filter(Boolean);\n      const action=(normalizedArgs[0]||"").toLowerCase(), g=games[remoteJid];
+      const normalizedArgs = (args || []).flatMap(value => String(value).trim().split(/\s+/)).filter(Boolean);
+      const action=(normalizedArgs[0]||"").toLowerCase(), g=games[remoteJid];
       if (!action) {
         if (g) return sendReply(boardText(g));
         games[remoteJid]={board:START.map(r=>r.slice()),white:userLid,black:null,turn:"w"};
