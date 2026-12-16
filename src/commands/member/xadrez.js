@@ -17,11 +17,9 @@ function boardText(g) {
   const rows = g.board.map((row, y) =>
     `${8-y}  ${row.map(p => p ? ICONS[p === p.toUpperCase() ? "w" : "b"][p.toLowerCase()] : "□").join("  ")}`
   );
-  const board = [
-    "   a  b  c  d  e  f  g  h",
-    ...rows,
-  ].join("\n");
-  return `♟️ *XADREZ* ♟️\n\n`${"```"}${board}${"```"}\n\n⚪ @${g.white.split("@")[0]}\n⚫ ${g.black ? "@"+g.black.split("@")[0] : "aguardando jogador"}\n\nVez: ${g.turn === "w" ? "⚪ Brancas" : "⚫ Pretas"}`;
+  const board = ["   a  b  c  d  e  f  g  h", ...rows].join("\n");
+  const fence = String.fromCharCode(96).repeat(3);
+  return `♟️ *XADREZ* ♟️\n\n${fence}${board}${fence}\n\n⚪ @${g.white.split("@")[0]}\n⚫ ${g.black ? "@"+g.black.split("@")[0] : "aguardando jogador"}\n\nVez: ${g.turn === "w" ? "⚪ Brancas" : "⚫ Pretas"}`;
 }
 function parse(s) {
   if (!/^[a-h][1-8]$/i.test(s || "")) return null;
