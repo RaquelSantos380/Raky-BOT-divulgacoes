@@ -13,10 +13,15 @@ const START = [
 ];
 
 function boardText(g) {
+  // Bloco monoespaçado: mantém as oito colunas alinhadas no WhatsApp.
   const rows = g.board.map((row, y) =>
-    `${8-y} ${row.map(p => p ? ICONS[p === p.toUpperCase() ? "w" : "b"][p.toLowerCase()] : "▫️").join(" ")}`
+    `${8-y}  ${row.map(p => p ? ICONS[p === p.toUpperCase() ? "w" : "b"][p.toLowerCase()] : "□").join("  ")}`
   );
-  return `♟️ *XADREZ* ♟️\n\n${rows.join("\n")}\n  a  b  c  d  e  f  g  h\n\n⚪ @${g.white.split("@")[0]}\n⚫ ${g.black ? "@"+g.black.split("@")[0] : "aguardando jogador"}\n\nVez: ${g.turn === "w" ? "⚪ Brancas" : "⚫ Pretas"}`;
+  const board = [
+    "   a  b  c  d  e  f  g  h",
+    ...rows,
+  ].join("\n");
+  return `♟️ *XADREZ* ♟️\n\n`${"```"}${board}${"```"}\n\n⚪ @${g.white.split("@")[0]}\n⚫ ${g.black ? "@"+g.black.split("@")[0] : "aguardando jogador"}\n\nVez: ${g.turn === "w" ? "⚪ Brancas" : "⚫ Pretas"}`;
 }
 function parse(s) {
   if (!/^[a-h][1-8]$/i.test(s || "")) return null;
