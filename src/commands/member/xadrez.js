@@ -48,7 +48,7 @@ export default {
   commands:["xadrez","chess"], usage:`${PREFIX}xadrez | entrar | mover e2 e4 | sair`,
   handle: async ({args,remoteJid,userLid,sendReply,sendErrorReply}) => {
     try {
-      const action=(args[0]||"").toLowerCase(), g=games[remoteJid];
+      const normalizedArgs = (args || []).flatMap(value => String(value).trim().split(/\\s+/)).filter(Boolean);\n      const action=(normalizedArgs[0]||"").toLowerCase(), g=games[remoteJid];
       if (!action) {
         if (g) return sendReply(boardText(g));
         games[remoteJid]={board:START.map(r=>r.slice()),white:userLid,black:null,turn:"w"};
@@ -68,7 +68,7 @@ export default {
         if(!g)return sendReply("Comece uma partida com /xadrez.");
         if(!g.black)return sendReply("Aguardando o segundo jogador: /xadrez entrar");
         if(userLid!==(g.turn==="w"?g.white:g.black))return sendReply("Ainda não é sua vez!");
-        const from=parse(args[1]),to=parse(args[2]);
+        const from=parse(normalizedArgs[1]),to=parse(normalizedArgs[2]);
         if(!from||!to)return sendReply("Use: /xadrez mover e2 e4");
         if(!valid(g,from,to))return sendReply("Movimento inválido! Confira a peça e tente novamente.");
         const [y,x]=from,[Y,X]=to, piece=g.board[y][x], captured=g.board[Y][X];
