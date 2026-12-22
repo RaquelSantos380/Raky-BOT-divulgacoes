@@ -69,7 +69,7 @@ async function handlePublish(req, res) {
 
     const channel = await socket.newsletterMetadata("invite", CHANNEL_INVITE);
     const title = variation && variation.toLowerCase() !== "normal" ? `${pet.name} ${variation}` : pet.name;
-    const caption = `🐾 Pet: ${pet.name}\n💰 Valor: R$ ${Number(pet.price).toFixed(2).replace(".", ",")}${variation && variation.toLowerCase() !== "normal" ? `\n✨ Variação: ${variation}` : ""}`;
+    const caption = `💰 Valor: R$ ${Number(pet.price).toFixed(2).replace(".", ",")}\n🐾 Pet: ${pet.name}${variation && variation.toLowerCase() !== "normal" ? `\n✨ Variação: ${variation}` : ""}`;
     const message = await socket.sendMessage(channel.id, { image: { url: pet.image_url }, caption: `🐾 ${title}\n\n${caption}` });
     await supabase(`whatsapp_channel_publications?pet_id=eq.${encodeURIComponent(pet.id)}`, token, {
       method: "PATCH",
