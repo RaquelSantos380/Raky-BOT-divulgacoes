@@ -6,7 +6,7 @@ import { startGroupScheduler } from "./services/groupScheduler.js";
 import fs from "node:fs";
 import path from "node:path";
 import { TEMP_DIR } from "./config.js";
-import http from "node:http";
+import { startChannelPublisher } from "./services/channelPublisher.js";
 
 global.autoReplies = global.autoReplies || {};
 
@@ -110,13 +110,7 @@ async function startBot() {
 
 startBot();
 
-const PORT = process.env.PORT || 10000;
-http.createServer((req, res) => {
-    res.writeHead(200, { "Content-Type": "text/plain" });
-    res.end("Raky BOT online!");
-}).listen(PORT, () => {
-    console.log(`Servidor rodando na porta ${PORT}`);
-});
+startChannelPublisher();
 
 // Auto-ping
 const AUTOPING_URL = process.env.RENDER_EXTERNAL_URL || "https://raky-bot-divulgacoes.onrender.com";
