@@ -36,6 +36,7 @@ async function handlePublish(req, res) {
   try {
     const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
     if (!token) return json(401, { error: "Entre novamente no painel." });
+    requestToken = token;
     let raw = "";
     for await (const chunk of req) {
       raw += chunk;
@@ -75,6 +76,7 @@ async function handlePublish(req, res) {
     const title = variation && variation.toLowerCase() !== "normal" ? `${pet.name} ${variation}` : pet.name;
     const caption = `💰 Valor: R$ ${Number(pet.price).toFixed(2).replace(".", ",")}\n🐾 Pet: ${pet.name}${variation && variation.toLowerCase() !== "normal" ? `\n✨ Variação: ${variation}` : ""}`;
     const message = await socket.sendMessage(channel.id, { image: { url: pet.image_url }, caption: `🐾 ${title}\n\n${caption}` });
+    messageSent = true;
     await supabase(`whatsapp_channel_publications?pet_id=eq.${encodeURIComponent(pet.id)}`, token, {
       method: "PATCH",
       headers: { Prefer: "return=minimal" },
