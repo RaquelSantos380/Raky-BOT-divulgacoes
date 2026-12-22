@@ -21,6 +21,9 @@ async function supabase(path, token, options = {}) {
 }
 
 async function handlePublish(req, res) {
+  let reservedPetId = null;
+  let messageSent = false;
+  let requestToken = null;
   const json = (status, value) => {
     res.writeHead(status, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "https://raquelsantos380.github.io", "Cache-Control": "no-store" });
     res.end(JSON.stringify(value));
@@ -60,6 +63,7 @@ async function handlePublish(req, res) {
       body: JSON.stringify({ pet_id: pet.id, status: "publishing", created_by: user.id }),
     });
     if (!inserted.length) return json(409, { error: "Este pet já foi publicado ou está com publicação em andamento." });
+    reservedPetId = pet.id;
 
     const socket = global.whatsappSocket;
     if (!socket || !socket.user) {
@@ -78,6 +82,9 @@ async function handlePublish(req, res) {
     });
     return json(200, { ok: true, message: "Pet publicado no canal!" });
   } catch (error) {
+    if (reservedPetId && requestToken && !messageSent) {
+      try { await supabase(`whatsapp_channel_publications?pet_id=eq.${encodeURIComponent(reservedPetId)}`, requestToken, { method: "DELETE" }); } catch {}
+    }
     console.error("[CHANNEL PUBLISH]", error.message);
     return json(500, { error: "Não consegui publicar: " + error.message });
   }
