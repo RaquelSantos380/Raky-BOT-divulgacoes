@@ -196,6 +196,8 @@ O prefixo padrão definido no config.js é ${PREFIX}`);
     await persistAuthNow(baileysFolder);
   });
 
+  global.whatsappSocket = socket;
+
   if (!socket.authState.creds.registered) {
     clearScreenWithBanner();
     console.log("Informe o número do WhatsApp com país + DDD + número. Digite apenas números; o 55 será acrescentado se faltar.");
